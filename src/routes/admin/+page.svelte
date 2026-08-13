@@ -1,10 +1,11 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import BrandMark from '$lib/components/BrandMark.svelte';
-	import { initialLeads, type Lead, type LeadStatus } from '$lib/data/studio';
+	import { type Lead, type LeadStatus } from '$lib/data/studio';
 
 	const filters: Array<'全部' | LeadStatus> = ['全部', '新线索', '已沟通', '方案中', '已成交'];
-	let leads = $state<Lead[]>(initialLeads.map((lead) => ({ ...lead })));
+	let { data } = $props();
+	let leads = $derived<Lead[]>(data.leads.map((lead) => ({ ...lead })));
 	let activeFilter = $state<'全部' | LeadStatus>('全部');
 	let search = $state('');
 	let activeLeadId = $state<string | null>(null);
@@ -21,9 +22,14 @@
 	);
 	let activeLead = $derived(leads.find((lead) => lead.id === activeLeadId));
 
-	function updateStatus(id: string, status: LeadStatus) {
+	async function updateStatus(id: string, status: LeadStatus) {
 		leads = leads.map((lead) => (lead.id === id ? { ...lead, status, updatedAt: '刚刚' } : lead));
 		activeFilter = '全部';
+		const form = new FormData();
+		form.set('id', id);
+		form.set('status', status);
+		const response = await fetch('?/updateStatus', { method: 'POST', body: form });
+		if (!response.ok) leads = data.leads.map((lead) => ({ ...lead }));
 	}
 
 	function statusClass(status: LeadStatus) {

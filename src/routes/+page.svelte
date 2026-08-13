@@ -1,14 +1,12 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
+	import { enhance } from '$app/forms';
 	import BrandMark from '$lib/components/BrandMark.svelte';
 	import { caseStudies, services } from '$lib/data/studio';
 
+	let { form } = $props();
 	let submitted = $state(false);
 	let menuOpen = $state(false);
-
-	function submitInquiry() {
-		submitted = true;
-	}
 </script>
 
 <svelte:head>
@@ -122,7 +120,7 @@
 					<p class="eyebrow">开始一段对话</p>
 					<h2>你的下一步，<br /><em>从这里开始。</em></h2>
 				</div>
-				{#if submitted}
+				{#if submitted || form?.inquirySuccess}
 					<div class="success-card" role="status">
 						<span>✓</span>
 						<h3>已收到你的想法。</h3>
@@ -132,9 +130,12 @@
 				{:else}
 					<form
 						class="contact-form"
-						onsubmit={(event) => {
-							event.preventDefault();
-							submitInquiry();
+						method="POST"
+						use:enhance={() => {
+							return async ({ result, update }) => {
+								await update();
+								if (result.type === 'success') submitted = true;
+							};
 						}}
 					>
 						<label>怎么称呼你？<input required name="name" placeholder="你的名字" /></label>
@@ -154,6 +155,7 @@
 								placeholder="简单说说你的产品和当前的挑战"></textarea></label
 						>
 						<button class="submit-button" type="submit">发送想法 <span>↗</span></button>
+						{#if form?.inquiryError}<p class="form-error" role="alert">{form.inquiryError}</p>{/if}
 					</form>
 				{/if}
 			</div>

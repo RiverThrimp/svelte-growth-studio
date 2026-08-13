@@ -419,6 +419,11 @@ a {
 .contact-form textarea {
 	resize: vertical;
 }
+.form-error {
+	margin: 0;
+	color: #a33b22;
+	font-size: 13px;
+}
 .submit-button,
 .success-card button {
 	border: 0;
