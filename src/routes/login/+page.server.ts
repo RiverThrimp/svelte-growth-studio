@@ -1,8 +1,15 @@
 import { fail, redirect, type Actions } from '@sveltejs/kit';
-import { createSession, isValidAdmin, sessionCookie } from '$lib/server/auth';
+import {
+	authConfigurationError,
+	createSession,
+	isValidAdmin,
+	sessionCookie
+} from '$lib/server/auth';
 
 export const actions: Actions = {
 	default: async ({ request, cookies }) => {
+		const configurationError = authConfigurationError();
+		if (configurationError) return fail(503, { loginError: configurationError });
 		const data = await request.formData();
 		const email = String(data.get('email') ?? '').trim();
 		const password = String(data.get('password') ?? '');
@@ -12,7 +19,7 @@ export const actions: Actions = {
 			maxAge: sessionCookie.maxAge,
 			httpOnly: true,
 			sameSite: 'lax',
-			secure: false
+			secure: sessionCookie.secure
 		});
 		throw redirect(303, '/admin');
 	}

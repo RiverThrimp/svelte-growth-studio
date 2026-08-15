@@ -35,3 +35,14 @@ test('the admin can filter leads and update a lead status', async ({ page }) => 
 		page.getByRole('row').filter({ hasText: 'Layer One' }).getByText('已沟通')
 	).toBeVisible();
 });
+
+test('the protected console redirects visitors and rejects invalid credentials', async ({
+	page
+}) => {
+	await page.goto('/admin');
+	await expect(page).toHaveURL(/\/login$/);
+	await page.getByLabel('Email').fill('admin@morrow.studio');
+	await page.getByLabel('Password').fill('not-the-demo-password');
+	await page.getByRole('button', { name: 'Sign in →' }).click();
+	await expect(page.getByRole('alert')).toContainText('邮箱或密码不正确');
+});

@@ -1,10 +1,11 @@
 import Database from 'better-sqlite3';
+import { env } from '$env/dynamic/private';
 import { mkdirSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 
 import { initialLeads, type Lead, type LeadStatus } from '$lib/data/studio';
 
-const databasePath = resolve('data/morrow.db');
+const databasePath = env.DATABASE_PATH ?? resolve('data/morrow.db');
 mkdirSync(dirname(databasePath), { recursive: true });
 const sqlite = new Database(databasePath);
 sqlite.pragma('journal_mode = WAL');
